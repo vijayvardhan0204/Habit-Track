@@ -1,0 +1,305 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Analytics | Habit Tracker</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.12">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-mark" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <circle cx="12" cy="12" r="1.5"></circle>
+                    </svg>
+                </div>
+                <h3>HabitTrack</h3>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="sidebar-link" href="{% url 'dashboard' %}">
+                    <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span> Dashboard
+                </a>
+                <a class="sidebar-link" href="{% url 'my_habits' %}">
+                    <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <circle cx="12" cy="12" r="6" />
+                            <circle cx="12" cy="12" r="2" />
+                        </svg></span> My Habits
+                </a>
+                <a class="sidebar-link active" href="{% url 'heatmap' %}">
+                    <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10" />
+                            <line x1="12" y1="20" x2="12" y2="4" />
+                            <line x1="6" y1="20" x2="6" y2="14" />
+                        </svg></span> Progress
+                </a>
+                <a class="sidebar-link" href="{% url 'calendar' %}">
+                    <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg></span> Calendar
+                </a>
+                <a class="sidebar-link" href="{% url 'chat' %}">
+                    <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg></span> Chat
+                </a>
+                <a class="sidebar-link logout" href="{% url 'logout' %}">
+                    <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg></span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+            <header class="topbar">
+                <div style="display:flex; align-items:center; gap: 16px;">
+                    <div>
+                        <h1 style="font-size: 1.5rem; margin-bottom: 4px;">Activity Graph</h1>
+                        <p style="font-size: 0.875rem; color: var(--color-text-muted);">Your habit tracking consistency
+                            over the last year.</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <button class="btn btn-primary" type="button" onclick="openModal('addHabitModal')"
+                        style="display: flex; align-items: center; gap: 8px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Add Habit
+                    </button>
+                    <div class="avatar">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </div>
+                </div>
+            </header>
+
+            <section class="charts-container" style="display: flex; flex-direction: column; gap: 24px;">
+
+                <!-- Weekly Completion Rate -->
+                <div class="card" style="padding: 24px;">
+                    <h3 style="margin-bottom: 24px; font-size: 1.125rem;">Weekly Completion Rate</h3>
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 30-Day Trend -->
+                <div class="card" style="padding: 24px;">
+                    <h3 style="margin-bottom: 24px; font-size: 1.125rem;">30-Day Completion Trend</h3>
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Habit Performance -->
+                <div class="card" style="padding: 24px;">
+                    <h3 style="margin-bottom: 24px; font-size: 1.125rem;">Habit Performance</h3>
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- ADD HABIT MODAL -->
+    <div id="addHabitModal" class="modal-overlay">
+        <!-- Add habit modal goes here (copied from dashboard) -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Habit</h2>
+                <button class="close-modal" onclick="closeModal('addHabitModal')">×</button>
+            </div>
+            <form action="{% url 'add_habit' %}" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="title"
+                        style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display: block;">Habit Title
+                        *</label>
+                    <input type="text" id="title" name="title" placeholder="e.g., Exercise for 30 minutes" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description"
+                        style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display: block;">Description</label>
+                    <textarea id="description" name="description" placeholder="Describe your habit..."></textarea>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 24px;">
+                    <button type="button" class="btn " style="background: var(--color-surface-solid);"
+                        onclick="closeModal('addHabitModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('addHabitModal');
+            if (event.target === modal) {
+                closeModal('addHabitModal');
+            }
+        }
+
+        // --- Chart.js Configuration ---
+        const primaryColor = '#6366f1'; // Indigo 500
+        const orangeColor = '#f59e0b'; // Amber 500
+        const gridColor = '#27272a'; // Zinc 800
+        const tickColor = '#a1a1aa'; // Zinc 400
+
+        Chart.defaults.color = tickColor;
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif';
+
+        const rawLabelsWeekly = {{ weekly_labels| safe }};
+        const rawDataWeekly = {{ weekly_data| safe }};
+
+        const rawLabelsMonthly = {{ monthly_labels| safe }};
+        const rawDataMonthly = {{ monthly_data| safe }};
+
+        const rawLabelsPerformance = {{ habit_names| safe }};
+        const rawDataPerformance = {{ habit_performance| safe }};
+
+        // 1. Weekly Chart (Bar)
+        new Chart(document.getElementById('weeklyChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: rawLabelsWeekly,
+                datasets: [{
+                    label: 'Completions',
+                    data: rawDataWeekly,
+                    backgroundColor: primaryColor,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor, drawBorder: false },
+                        ticks: { stepSize: 1, precision: 0 }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false }
+                    }
+                }
+            }
+        });
+
+        // 2. Monthly Trend (Line)
+        new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: rawLabelsMonthly,
+                datasets: [{
+                    label: 'Completions',
+                    data: rawDataMonthly,
+                    borderColor: primaryColor,
+                    backgroundColor: primaryColor,
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor, drawBorder: false },
+                        ticks: { stepSize: 1, precision: 0 }
+                    },
+                    x: {
+                        grid: { color: gridColor, drawBorder: false }
+                    }
+                }
+            }
+        });
+
+        // 3. Habit Performance (Horizontal Bar)
+        new Chart(document.getElementById('performanceChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: rawLabelsPerformance,
+                datasets: [{
+                    label: 'Rate',
+                    data: rawDataPerformance,
+                    backgroundColor: orangeColor,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 1,
+                        grid: { color: gridColor, drawBorder: false },
+                        ticks: { stepSize: 0.25 }
+                    },
+                    y: {
+                        grid: { display: false, drawBorder: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

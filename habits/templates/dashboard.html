@@ -1,0 +1,392 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Habit Tracker</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+{% if messages %}
+<div class="toast-stack">
+{% for message in messages %}
+{% if 'success' in message.tags %}
+<div class="toast toast-success">{{ message }}</div>
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+<div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+<div class="app-shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+<div class="logo">
+<div class="logo-mark" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9"></circle>
+<circle cx="12" cy="12" r="5"></circle>
+<circle cx="12" cy="12" r="1.5"></circle>
+</svg>
+</div>
+<h3>HabitTrack</h3>
+</div>
+
+<nav class="sidebar-nav">
+<a class="sidebar-link {% if not show_only_habits %}active{% endif %}" href="{% url 'dashboard' %}">
+<span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+<polyline points="9 22 9 12 15 12 15 22" />
+</svg></span> Dashboard
+</a>
+
+<a class="sidebar-link {% if show_only_habits %}active{% endif %}" href="{% url 'my_habits' %}">
+<span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="10" />
+<circle cx="12" cy="12" r="6" />
+<circle cx="12" cy="12" r="2" />
+</svg></span> My Habits
+</a>
+
+<a class="sidebar-link" href="{% url 'heatmap' %}">
+<span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<line x1="18" y1="20" x2="18" y2="10" />
+<line x1="12" y1="20" x2="12" y2="4" />
+<line x1="6" y1="20" x2="6" y2="14" />
+</svg></span> Progress
+</a>
+
+<a class="sidebar-link" href="{% url 'calendar' %}">
+<span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+<line x1="16" y1="2" x2="16" y2="6"></line>
+<line x1="8" y1="2" x2="8" y2="6"></line>
+<line x1="3" y1="10" x2="21" y2="10"></line>
+</svg></span> Calendar
+</a>
+
+<a class="sidebar-link" href="{% url 'chat' %}">
+<span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+</svg></span> Chat
+</a>
+
+<a class="sidebar-link logout" href="{% url 'logout' %}">
+<span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+<polyline points="16 17 21 12 16 7" />
+<line x1="21" y1="12" x2="9" y2="12" />
+</svg></span> Logout
+</a>
+</nav>
+
+</aside>
+
+
+<!-- MAIN DASHBOARD -->
+<main class="dashboard-main">
+
+<header class="topbar">
+
+<div>
+<h1>{% if show_only_habits %}My Habits{% else %}Dashboard{% endif %}</h1>
+<p>Welcome back, {{ request.user.username }} 👋</p>
+</div>
+
+<div style="display:flex; gap:12px; align-items:center;">
+<button class="btn btn-primary" type="button" onclick="openModal('addHabitModal')">Add Habit</button>
+<div class="avatar">
+{{ request.user.username|slice:":1"|upper }}
+</div>
+</div>
+
+</header>
+
+
+
+<!-- USER HABITS -->
+<section class="page-head">
+
+<h2>Your Habits</h2>
+
+</section>
+
+<section class="habit-grid">
+
+{% for item in habit_data %}
+
+<article class="card habit-card">
+
+<div class="habit-header">
+<h3>{{ item.habit.title }}</h3>
+<div class="habit-actions">
+<a href="{% url 'edit_habit' item.habit.id %}" class="icon-btn edit-btn" title="Edit Habit">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+stroke-linejoin="round">
+<path d="M12 20h9"></path>
+<path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+</svg>
+</a>
+<a href="{% url 'delete_habit' item.habit.id %}" class="icon-btn delete-btn" title="Delete Habit">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+stroke-linejoin="round">
+<polyline points="3 6 5 6 21 6"></polyline>
+<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+</svg>
+</a>
+</div>
+</div>
+
+<p class="streak-chip">
+🔥 Streak: {{ item.streak }} day{{ item.streak|pluralize }}
+</p>
+
+{% if item.is_completed %}
+<button class="btn full-width"
+style="background-color: #0f3f26; color: #4ade80; border: 1px solid #14532d; font-weight: 500;"
+disabled>
+Completed Today
+</button>
+{% else %}
+<a class="btn btn-accent complete-btn"
+href="{% url 'complete' item.habit.id %}">
+Mark Complete
+</a>
+{% endif %}
+
+</article>
+
+{% empty %}
+
+<div class="card empty-state">
+
+<p>No habits added yet. Start building good habits today.</p>
+
+<div style="margin-top:12px;">
+<button class="btn btn-primary" type="button" onclick="openModal('addHabitModal')">Add Habit</button>
+</div>
+
+</div>
+
+{% endfor %}
+
+</section>
+
+
+{% if not show_only_habits %}
+
+<!-- ACCOUNTABILITY PARTNER -->
+<section class="card partner-card" style="margin-top:20px;">
+
+<h2 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 12px;">Accountability Partner</h2>
+
+{% if partner %}
+
+<p style="margin-top:10px;">
+Your Partner:
+<b>{{ partner.username }}</b>
+</p>
+
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+<a class="btn btn-primary" href="{% url 'chat' %}">
+Chat with Partner
+</a>
+<button type="button" class="btn btn-ghost partner-view-btn" onclick="togglePartnerHabits('partnerHabitsPanel')">
+View Partner Habits
+</button>
+</div>
+
+<div id="partnerHabitsPanel" class="partner-habits-panel" style="display:none;">
+{% if partner_habits %}
+<ul class="partner-habit-list">
+{% for habit in partner_habits %}
+<li>
+<span>{{ habit.habit.title }}</span>
+{% if habit.is_completed %}
+<span class="partner-status-badge completed">Completed</span>
+{% else %}
+<span class="partner-status-badge pending">Not Completed</span>
+{% endif %}
+</li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="partner-empty-habits">Your partner has not added any habits yet.</p>
+{% endif %}
+</div>
+
+{% else %}
+
+<p style="margin-top:10px;">
+You don't have a partner yet.
+</p>
+
+{% endif %}
+
+</section>
+
+
+
+
+<!-- SIMPLE PROGRESS INFO -->
+<section class="card progress-card" style="margin-top:20px;">
+
+<h3>Habit Summary</h3>
+<div style="margin-top:12px; display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px;">
+<div class="card" style="padding:12px;">
+<p style="font-size:0.82rem; color:var(--color-text-muted);">Completed Today</p>
+<p style="font-size:1.35rem; font-weight:700;">{{ completed_today_count }}</p>
+</div>
+<div class="card" style="padding:12px;">
+<p style="font-size:0.82rem; color:var(--color-text-muted);">Completion</p>
+<p style="font-size:1.35rem; font-weight:700;">{{ completion_percentage }}%</p>
+</div>
+<div class="card" style="padding:12px;">
+<p style="font-size:0.82rem; color:var(--color-text-muted);">Total Streak</p>
+<p style="font-size:1.35rem; font-weight:700;">{{ total_streak }}</p>
+</div>
+<div class="card" style="padding:12px;">
+<p style="font-size:0.82rem; color:var(--color-text-muted);">Longest Streak</p>
+<p style="font-size:1.35rem; font-weight:700;">{{ longest_streak }}</p>
+</div>
+</div>
+
+</section>
+{% endif %}
+
+</main>
+
+</div>
+
+<div id="addHabitModal" class="modal-overlay">
+<div class="modal-content">
+<div class="modal-header">
+<h2>Create New Habit</h2>
+<button class="close-modal" onclick="closeModal('addHabitModal')">&times;</button>
+</div>
+<form action="{% url 'add_habit' %}" method="POST">
+{% csrf_token %}
+<div class="form-group">
+<label for="title" style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display: block;">Habit Title *</label>
+<input type="text" id="title" name="title" placeholder="e.g., Exercise for 30 minutes" required>
+</div>
+
+<div class="form-group">
+<label for="description" style="font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display: block;">Description</label>
+<textarea id="description" name="description" placeholder="Describe your habit..."></textarea>
+</div>
+
+<div class="modal-footer">
+<button type="button" class="btn" style="background: var(--color-surface-solid);" onclick="closeModal('addHabitModal')">Cancel</button>
+<button type="submit" class="btn btn-primary">Create Habit</button>
+</div>
+</form>
+</div>
+</div>
+
+
+
+<script>
+
+function runConfetti() {
+const layer = document.getElementById('confettiLayer');
+if (!layer) return;
+
+const colors = ['#6366f1', '#8b5cf6', '#22c55e', '#f59e0b', '#eab308', '#06b6d4', '#ef4444'];
+const count = 120;
+
+for (let i = 0; i < count; i++) {
+const piece = document.createElement('span');
+piece.className = 'confetti-piece';
+piece.style.left = '50%';
+piece.style.top = '42%';
+piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+piece.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`;
+piece.style.setProperty('--tx', `${(Math.random() - 0.5) * 900}px`);
+piece.style.setProperty('--tx-mid', `${(Math.random() - 0.5) * 420}px`);
+piece.style.setProperty('--ty-rise', `${-(Math.random() * 280 + 170)}px`);
+piece.style.setProperty('--ty-fall', `${Math.random() * 620 + 260}px`);
+piece.style.animationDelay = `${Math.random() * 0.12}s`;
+piece.style.animationDuration = `${1.1 + Math.random() * 0.9}s`;
+layer.appendChild(piece);
+}
+
+setTimeout(() => {
+layer.innerHTML = '';
+}, 2300);
+}
+
+function openModal(id) {
+document.getElementById(id).classList.add('show');
+document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+document.getElementById(id).classList.remove('show');
+document.body.style.overflow = '';
+}
+
+function togglePartnerHabits(id) {
+const panel = document.getElementById(id);
+if (!panel) return;
+panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+const completeButtons = document.querySelectorAll(".complete-btn");
+
+completeButtons.forEach(btn => {
+
+btn.addEventListener("click", () => {
+
+btn.style.transform = "scale(0.97)";
+btn.style.opacity = "0.85";
+
+});
+
+});
+
+window.addEventListener('DOMContentLoaded', function () {
+const successToast = document.querySelector('.toast-success');
+if (successToast) {
+runConfetti();
+setTimeout(() => {
+successToast.classList.add('hide');
+}, 2600);
+}
+
+const addHabitModal = document.getElementById('addHabitModal');
+if (addHabitModal) {
+window.addEventListener('click', function (event) {
+if (event.target === addHabitModal) {
+closeModal('addHabitModal');
+}
+});
+}
+});
+
+</script>
+
+</body>
+</html>
